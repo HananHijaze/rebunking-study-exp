@@ -2,15 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Class study: false dichotomies</title>
 <style>
-:root{--bg:#f4f8f8;--card:#fff;--ink:#12232e;--mute:#5b6f78;--teal:#0b7a75;--coral:#f25c54;--gold:#f2b134;--line:#d5e2e2;--dark:#0b3c49;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a21;--card:#16272f;--ink:#e8f0f2;--mute:#9db1b8;--teal:#2bb3ab;--line:#2a3f48;--dark:#0b3c49}}
-:root[data-theme="dark"]{--bg:#0d1a21;--card:#16272f;--ink:#e8f0f2;--mute:#9db1b8;--teal:#2bb3ab;--line:#2a3f48;--dark:#0b3c49}
+:root{--bg:#f4f8f8;--card:#fff;--ink:#12232e;--mute:#5b6f78;--teal:#0b7a75;--coral:#f25c54;--gold:#f2b134;--line:#d5e2e2;--dark:#0b3c49}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1a21;--card:#16272f;--ink:#e8f0f2;--mute:#9db1b8;--teal:#2bb3ab;--line:#2a3f48}}
 *{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Calibri,"Segoe UI",Arial,sans-serif}
 header{background:var(--dark);color:#fff;padding:18px 20px}
 header h1{margin:0;font:700 22px Cambria,Georgia,serif}
@@ -22,7 +19,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 18px
 button.alt{background:transparent;color:var(--teal);border:2px solid var(--teal)}
 button.danger{background:var(--coral)}
 button:disabled{opacity:.45;cursor:not-allowed}
-input[type=text],textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=text],input[type=password],textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 textarea{min-height:170px;font-size:14px}
 label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -40,7 +37,7 @@ label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
 .bar>i{display:block;height:100%;background:var(--coral)}
 .track{position:relative;height:34px;border-radius:8px;background:var(--bg);border:1px solid var(--line);margin:6px 0 2px}
 .zero{position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed var(--mute)}
-.dot{position:absolute;top:11px;width:12px;height:12px;border-radius:50%;margin-left:-6px;opacity:.75}
+.dot{position:absolute;width:12px;height:12px;border-radius:50%;margin-left:-6px;opacity:.75}
 .mean{position:absolute;top:2px;bottom:2px;width:4px;margin-left:-2px;border-radius:2px}
 .gA{background:var(--teal)}.gB{background:var(--coral)}
 .legend span{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 6px 0 12px;vertical-align:-1px}
@@ -55,7 +52,34 @@ a.btn{display:inline-block;background:var(--coral);color:#fff;text-decoration:no
 <header><h1>Class study: spotting false dichotomies</h1><p>Live classroom replication of Roozenbeek et al. (2022), Study 3</p></header>
 <main id="app"><div class="card">Connecting…</div></main>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
+/* ===== 1. PASTE YOUR FIREBASE SETTINGS HERE (see the setup steps) ===== */
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyCdZC1kW0QA2K_HNI8CVDJMC3ciUqaZ9vU",
+    authDomain: "livedata-4cf59.firebaseapp.com",
+    databaseURL: "https://livedata-4cf59-default-rtdb.firebaseio.com",
+    projectId: "livedata-4cf59",
+    storageBucket: "livedata-4cf59.firebasestorage.app",
+    messagingSenderId: "602471526676",
+    appId: "1:602471526676:web:ed879d082b0a5bdbd3d201"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+</script>
+/* ===== 2. CHOOSE A TEACHER PASSWORD ===== */
+const TEACHER_PASSWORD="1234";
+/* Teacher page: add ?teacher to the address, e.g. https://YOURNAME.github.io/REPO/?teacher */
+
 (function(){
 "use strict";
 const $=(s,r=document)=>r.querySelector(s);
@@ -69,34 +93,45 @@ const DEF_POSTS=[
 "M|People are either part of the solution or they are part of the problem.",
 "N|People can contribute to a solution in many different ways."
 ].join("\n");
-const DEF_A="https://inoculation.science/inoculation-videos/";
-const DEF_B="https://www.youtube.com/watch?v=fPEtOaGTZ0s";
-const S={session:null,players:[],answers:[],uid:null,teacher:false};
+const DEF_A="video-a.mp4",DEF_B="video-b.mp4";
+const S={session:null,players:[],answers:[],uid:null};
+const isTeacher=/[?&]teacher/.test(location.search);
 let db=null,viewKey="",form=null,teacherBuilt=false,confirmReset=false;
 
 function msg(t){app.replaceChildren();const c=el("div","card");c.textContent=t;app.append(c)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function safeUrl(u){return /^https:\/\//.test(u||"")?u:"#"}
+const isVideo=u=>/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u||"");
+function safeUrl(u){u=u||"";return(/^https:\/\//.test(u)||!/^[a-z]+:/i.test(u))?u:"#"}
 function parsePosts(txt){return txt.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf("|");if(i<0)return null;const t=l.slice(0,i).trim().toUpperCase(),x=l.slice(i+1).trim();return(t==="M"||t==="N")&&x?{type:t,text:x}:null}).filter(Boolean)}
 const phase=()=>(S.session&&S.session.phase)||"lobby";
 const me=()=>S.players.find(p=>p.id===S.uid);
+const R=p=>db.ref(p);
+const list=v=>v?Object.keys(v).map(k=>Object.assign({id:k},v[k])):[];
 
-async function init(){
-  if(!window.claude||!claude.use){msg("Open this page from its claude.ai link to join the study.");return}
-  const to=new Promise(r=>setTimeout(()=>r("timeout"),10000));
-  const [dbm,user]=await Promise.race([Promise.all([claude.use("db"),claude.use("user")]),to.then(()=>[null,null])]);
-  if(!dbm||!user){msg("Please sign in to claude.ai and reopen the link. If you are already signed in, ask the teacher to share the page with you.");return}
-  db=dbm;
-  S.uid=await user.id();
-  S.teacher=!!((await user.isOwner())||(await user.canEdit()));
+function init(){
+  if(/PASTE/.test(CONFIG.databaseURL)){msg("Setup not finished: paste your Firebase settings into index.html (step 1 of the setup guide).");return}
+  if(!window.firebase){msg("Could not load the Firebase library. Check the internet connection.");return}
+  firebase.initializeApp(CONFIG);db=firebase.database();
+  S.uid=localStorage.getItem("cs_uid");
+  if(!S.uid){S.uid="u"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem("cs_uid",S.uid)}
+  if(isTeacher&&sessionStorage.getItem("cs_t")!=="1"){gate();return}
+  start();
+}
+function gate(){
+  app.replaceChildren();const c=el("div","card");c.append(el("h2",null,"Teacher login"));
+  const i=el("input");i.type="password";const b=el("button",null,"Enter");const e=el("p","mute");
+  b.onclick=()=>{if(i.value===TEACHER_PASSWORD){sessionStorage.setItem("cs_t","1");start()}else e.textContent="Wrong password."};
+  i.onkeydown=ev=>{if(ev.key==="Enter")b.click()};
+  c.append(i,el("p"),b,e);app.append(c);
+}
+function start(){
   const err=e=>msg("Could not load: "+(e&&e.message?e.message:"unknown error"));
-  db.doc("session/main").onSnapshot(s=>{S.session=s.exists?s.data():null;update()},err);
-  db.collection("players").onSnapshot(q=>{S.players=q.docs.map(d=>Object.assign({id:d.id},d.data()));update()},err);
-  if(S.teacher)db.collection("answers").onSnapshot(q=>{S.answers=q.docs.map(d=>Object.assign({id:d.id},d.data()));update()},err);
+  R("session").on("value",s=>{S.session=s.val();update()},err);
+  R("players").on("value",s=>{S.players=list(s.val());update()},err);
+  if(isTeacher&&sessionStorage.getItem("cs_t")==="1")R("answers").on("value",s=>{S.answers=list(s.val());update()},err);
   update();
 }
-
-function update(){S.teacher?updateTeacher():updateStudent()}
+function update(){isTeacher?updateTeacher():updateStudent()}
 
 /* ---------------- Student ---------------- */
 function updateStudent(){
@@ -110,13 +145,13 @@ function renderStudent(p,g){
   const c=el("div","card");app.append(c);
   const ph=phase();
   if(!p){
-    if(ph!=="lobby"){c.append(el("h2",null,"The study has already started"),el("p","mute","Please wait for the next round or ask the teacher."));return}
+    if(ph!=="lobby"){c.append(el("h2",null,"The study has already started"),el("p","mute","Please wait for the next round or tell the teacher."));return}
     c.append(el("h2",null,"Join the study"));
     c.append(el("p",null,"This is a short class exercise. Your answers are used only for the class discussion and are shown as group results. You can stop at any time."));
-    const l=el("label",null,"Pick a nickname (does not need to be your real name)");const i=el("input");i.type="text";i.maxLength=24;
+    const l=el("label",null,"Pick a nickname (it does not need to be your real name)");const i=el("input");i.type="text";i.maxLength=24;
     const b=el("button",null,"Join the waiting room");const er=el("p","mute");
     b.onclick=async()=>{const n=i.value.trim();if(!n){er.textContent="Please enter a nickname.";return}b.disabled=true;
-      try{await db.doc("players/"+S.uid).set({name:n,watched:false,submitted:false})}catch(e){er.textContent="Could not join: "+(e.message||e.code)+". Ask the teacher to give you contributor access.";b.disabled=false}};
+      try{await R("players/"+S.uid).set({name:n,watched:false,submitted:false})}catch(e){er.textContent="Could not join: "+e.message;b.disabled=false}};
     c.append(l,i,el("p"),b,er);return;
   }
   if(ph==="lobby"){
@@ -124,16 +159,22 @@ function renderStudent(p,g){
     const big=el("div","big");big.id="joined";big.textContent=S.players.length;
     c.append(big,el("p",null,"people in the waiting room. Keep this page open. The study starts when the teacher presses Start, and the page will change by itself."));return;
   }
-  if(!g){c.append(el("h2",null,"Please wait"),el("p","mute","The groups were already formed before you joined. Tell the teacher."));return}
+  if(!g){c.append(el("h2",null,"Please wait"),el("p","mute","The groups were formed before you joined. Tell the teacher."));return}
   if(ph==="video"){
     const url=g==="A"?S.session.urlA:S.session.urlB;
     c.append(el("h2",null,"Step 1: watch your video"),el("p",null,"Watch your video all the way through with headphones, then press the button below. Please do not talk to others."));
-    const vid=S.session["vid"+g];let v=null;
-    if(vid){v=document.createElement("video");v.src="/_blob/"+vid;v.controls=true;v.playsInline=true;v.preload="auto";v.style.cssText="width:100%;border-radius:12px;background:#000";c.append(v,el("p"))}
-    else{const a=el("a","btn","Open my video");a.href=safeUrl(url);a.target="_blank";a.rel="noopener noreferrer";c.append(a,el("p"))}
+    let v=null;
+    if(isVideo(url)){
+      v=document.createElement("video");v.src=safeUrl(url);v.controls=true;v.playsInline=true;v.preload="auto";
+      v.style.cssText="width:100%;border-radius:12px;background:#000";
+      v.addEventListener("error",()=>{c.append(el("p","notice","The video could not be loaded. Tell the teacher."))});
+      c.append(v,el("p"));
+    }else{
+      const a=el("a","btn","Open my video");a.href=safeUrl(url);a.target="_blank";a.rel="noopener noreferrer";c.append(a,el("p"));
+    }
     const b=el("button",null,p.watched?"Done. Waiting for the others…":"I finished watching");b.disabled=!!p.watched||!!v;
     if(v&&!p.watched)v.addEventListener("ended",()=>{b.disabled=false});
-    b.onclick=async()=>{b.disabled=true;try{await db.doc("players/"+S.uid).update({watched:true})}catch(e){b.disabled=false}};
+    b.onclick=async()=>{b.disabled=true;try{await R("players/"+S.uid).update({watched:true})}catch(e){b.disabled=false}};
     c.append(b);return;
   }
   if(ph==="questions"){
@@ -142,24 +183,24 @@ function renderStudent(p,g){
   }
   c.append(el("h2",null,"Finished"),el("p",null,"The session is over. Thank you for taking part."));
 }
-const QS=[["m","This post contains a false dichotomy.","Strongly disagree","Strongly agree"],["t","This post is trustworthy.","Strongly disagree","Strongly agree"],["s","I would share this post with people in my network.","Strongly disagree","Strongly agree"]];
+const QS=[["m","This post contains a false dichotomy."],["t","This post is trustworthy."],["s","I would share this post with people in my network."]];
 function renderForm(c,g){
-  const posts=(S.session.posts||[]);
+  const posts=list(S.session.posts).length?S.session.posts:[];
   if(!form)form={g,order:shuffle(posts),i:0,ans:[]};
   const f=form;
   c.replaceChildren();
-  if(f.i>=f.order.length){return}
+  if(f.i>=f.order.length)return;
   const post=f.order[f.i],cur=f.ans[f.i]=f.ans[f.i]||{type:post.type};
   c.append(el("h2",null,"Post "+(f.i+1)+" of "+f.order.length));
   const bar=el("div","bar"),fill=el("i");fill.style.width=(f.i/f.order.length*100)+"%";bar.append(fill);c.append(bar);
   c.append(el("div","post",post.text));
   const next=el("button",null,f.i===f.order.length-1?"Submit answers":"Next post");
   const chk=()=>{next.disabled=!(cur.m&&cur.t&&cur.s)};
-  QS.forEach(([k,txt,lo,hi])=>{
+  QS.forEach(([k,txt])=>{
     const q=el("div","q");q.append(el("strong",null,txt));
     const sc=el("div","scale");
     for(let n=1;n<=7;n++){const b=el("button",cur[k]===n?"on":"",String(n));b.onclick=()=>{cur[k]=n;sc.querySelectorAll("button").forEach((x,ix)=>x.classList.toggle("on",ix+1===n));chk()};sc.append(b)}
-    const e=el("div","ends");e.append(el("span",null,"1 = "+lo),el("span",null,"7 = "+hi));
+    const e=el("div","ends");e.append(el("span",null,"1 = Strongly disagree"),el("span",null,"7 = Strongly agree"));
     q.append(sc,e);c.append(q);
   });
   chk();
@@ -167,9 +208,9 @@ function renderForm(c,g){
     if(f.i<f.order.length-1){f.i++;renderForm(c,g);window.scrollTo(0,0);return}
     next.disabled=true;
     try{
-      await db.doc("answers/"+S.uid).set({group:g,ratings:f.ans.map(a=>({type:a.type,m:a.m,t:a.t,s:a.s}))});
-      await db.doc("players/"+S.uid).update({submitted:true});
-    }catch(e){next.disabled=false;c.append(el("p","mute","Could not submit: "+(e.message||e.code)+". Try again."))}
+      await R("answers/"+S.uid).set({group:g,ratings:f.ans.map(a=>({type:a.type,m:a.m,t:a.t,s:a.s}))});
+      await R("players/"+S.uid).update({submitted:true});
+    }catch(e){next.disabled=false;c.append(el("p","mute","Could not submit: "+e.message+". Try again."))}
   };
   c.append(next);
 }
@@ -178,9 +219,8 @@ function renderForm(c,g){
 function buildTeacher(){
   app.replaceChildren();
   const s=S.session||{};
-  const box=(h)=>{const c=el("div","card");c.append(el("h2",null,h));app.append(c);return c};
-
-  const st=box("1. Session");st.id="stat";
+  const box=h=>{const c=el("div","card");c.append(el("h2",null,h));app.append(c);return c};
+  const st=box("1. Session");
   const stTxt=el("p");stTxt.id="phaseTxt";
   const big=el("div","big");big.id="cnt";
   const names=el("div","chips");names.id="names";
@@ -188,16 +228,16 @@ function buildTeacher(){
   st.append(stTxt,big,names,el("p"),row);
 
   const cfg=box("Setup (before pressing Start)");cfg.id="cfg";
-  cfg.append(el("p","mute","Inoculation = group A, control = group B. Students get a link to open their video in a new tab."));
-  const mk=(id,lab,val,tag)=>{const l=el("label",null,lab);const i=tag==="ta"?el("textarea"):el("input");if(tag!=="ta")i.type="text";i.id=id;i.value=val;cfg.append(l,i)};
-  mk("urlA","Group A video link (false dichotomies video)",s.urlA||DEF_A);
-  mk("urlB","Group B video link (control video)",s.urlB||DEF_B);
-  const up=(g)=>{const l=el("label",null,"Or upload the group "+g+" video file (mp4, under 20 MB)");const f=el("input");f.type="file";f.accept="video/*";const m=el("span","mute");m.textContent=s["vid"+g]?"A video is already uploaded. Choose a file to replace it.":"";f.onchange=()=>uploadVid(g,f.files[0],m);cfg.append(l,f,m)};
-  up("A");up("B");
+  cfg.append(el("p","mute","Group A = inoculation video, group B = control video. Use a file name from this repository (for example video-a.mp4) or a full https link."));
+  const mk=(id,lab,val)=>{cfg.append(el("label",null,lab));const i=el("input");i.type="text";i.id=id;i.value=val;cfg.append(i)};
+  mk("urlA","Group A video (false dichotomies)",s.urlA||DEF_A);
+  mk("urlB","Group B video (control)",s.urlB||DEF_B);
   cfg.append(el("label",null,"Posts: one per line, start with M| for a manipulative post or N| for its neutral twin"));
-  const ta=el("textarea");ta.id="posts";ta.value=s.posts&&s.posts.length?s.posts.map(p=>p.type+"|"+p.text).join("\n"):DEF_POSTS;cfg.append(ta);
+  const ta=el("textarea");ta.id="posts";
+  const sp=list(s.posts);
+  ta.value=sp.length?sp.map(p=>p.type+"|"+p.text).join("\n"):DEF_POSTS;cfg.append(ta);
   cfg.append(el("p","notice","The sample posts are examples only. Replace them with the Study 3 stimuli from osf.io/3769y (translated if needed), 5 manipulative and 5 neutral twins."));
-  const sv=el("button","alt","Save settings");sv.id="save";cfg.append(el("p"),sv);
+  const sv=el("button","alt","Save settings");cfg.append(el("p"),sv);
   const svm=el("span","mute");svm.id="svm";cfg.append(" ",svm);
   sv.onclick=()=>saveCfg(true);
 
@@ -209,25 +249,12 @@ function buildTeacher(){
   const rb=el("div");rb.id="resBody";rs.append(rb);
   teacherBuilt=true;
 }
-async function uploadVid(g,file,m){
-  if(!file)return;
-  if(file.size>20*1024*1024){m.textContent="The file is over 20 MB. Compress it first.";return}
-  m.textContent="Uploading…";
-  try{
-    const as=await claude.use("assets");
-    if(!as){m.textContent="Uploading is not available for your account.";return}
-    const r=await as.upload(file);
-    const s=Object.assign({phase:"lobby"},S.session||{});s["vid"+g]=r.id;
-    await db.doc("session/main").set(s);
-    m.textContent="Uploaded "+file.name+" ("+(r.sizeBytes/1048576).toFixed(1)+" MB) and saved.";
-  }catch(e){m.textContent="Upload failed: "+(e.message||e.code)}
-}
 async function saveCfg(manual){
   const posts=parsePosts($("#posts").value);
   if(!posts.length){$("#svm").textContent="Add at least one post (M| or N| at the start of the line).";return false}
   const data=Object.assign({phase:"lobby"},S.session||{},{urlA:$("#urlA").value.trim(),urlB:$("#urlB").value.trim(),posts});
-  try{await db.doc("session/main").set(data);if(manual)$("#svm").textContent="Saved.";return true}
-  catch(e){$("#svm").textContent="Could not save: "+(e.message||e.code);return false}
+  try{await R("session").set(data);if(manual)$("#svm").textContent="Saved.";return true}
+  catch(e){$("#svm").textContent="Could not save: "+e.message;return false}
 }
 function updateTeacher(){
   if(!teacherBuilt)buildTeacher();
@@ -239,8 +266,8 @@ function updateTeacher(){
   const row=$("#btns");row.replaceChildren();
   const add=(t,cls,fn,dis)=>{const b=el("button",cls,t);b.disabled=!!dis;b.onclick=fn;row.append(b)};
   if(ph==="lobby")add("Start: split into two groups and play videos","",startStudy,n<2);
-  if(ph==="video")add("Open the questionnaire for everyone","",()=>setPhase("questions"));
-  if(ph==="questions")add("Close session","alt",()=>setPhase("done"));
+  if(ph==="video")add("Open the questionnaire for everyone","",()=>R("session").update({phase:"questions"}));
+  if(ph==="questions")add("Close session","alt",()=>R("session").update({phase:"done"}));
   add(confirmReset?"Click again to erase everything":"Reset session","danger",resetAll);
   $("#cfg").classList.toggle("hide",ph!=="lobby");
   const g=(S.session&&S.session.groups)||{};
@@ -251,32 +278,26 @@ function updateTeacher(){
   $("#res").classList.toggle("hide",ph==="lobby");
   if(ph!=="lobby")renderResults();
 }
-async function setPhase(p){try{await db.doc("session/main").update({phase:p})}catch(e){}}
 async function startStudy(){
   if(!(await saveCfg(false)))return;
   const ids=shuffle(S.players.map(p=>p.id)),groups={};
   ids.forEach((id,i)=>{groups[id]=i%2?"B":"A"});
-  const posts=parsePosts($("#posts").value);
-  const o={phase:"video",groups,posts,urlA:$("#urlA").value.trim(),urlB:$("#urlB").value.trim()},ss=S.session||{};
-  if(ss.vidA)o.vidA=ss.vidA;if(ss.vidB)o.vidB=ss.vidB;
-  await db.doc("session/main").set(o);
+  await R("session").set({phase:"video",groups,posts:parsePosts($("#posts").value),urlA:$("#urlA").value.trim(),urlB:$("#urlB").value.trim()});
 }
 async function resetAll(){
   if(!confirmReset){confirmReset=true;updateTeacher();setTimeout(()=>{confirmReset=false;updateTeacher()},5000);return}
   confirmReset=false;
   try{
-    await Promise.all(S.answers.map(a=>db.doc("answers/"+a.id).delete()));
-    await Promise.all(S.players.map(p=>db.doc("players/"+p.id).delete()));
     const s=S.session||{};
-    const o={phase:"lobby",urlA:s.urlA||DEF_A,urlB:s.urlB||DEF_B,posts:s.posts||parsePosts(DEF_POSTS)};
-    if(s.vidA)o.vidA=s.vidA;if(s.vidB)o.vidB=s.vidB;
-    await db.doc("session/main").set(o);
+    await R("answers").remove();await R("players").remove();
+    await R("session").set({phase:"lobby",urlA:s.urlA||DEF_A,urlB:s.urlB||DEF_B,posts:s.posts||parsePosts(DEF_POSTS)});
   }catch(e){}
-  updateTeacher();
+  viewKey="";
 }
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 function disc(a){
-  const M=a.ratings.filter(r=>r.type==="M"),N=a.ratings.filter(r=>r.type==="N");
+  const rt=list(a.ratings).map(r=>r);
+  const M=rt.filter(r=>r.type==="M"),N=rt.filter(r=>r.type==="N");
   if(!M.length||!N.length)return null;
   const f=k=>mean(M.map(r=>r[k])),h=k=>mean(N.map(r=>r[k]));
   return{m:f("m")-h("m"),t:h("t")-f("t"),s:h("s")-f("s")};
@@ -298,7 +319,7 @@ function renderResults(){
     const lp=el("p",null,lab);lp.style.cssText="margin:16px 0 0;font-weight:700";body.append(lp);
     ["A","B"].forEach(gx=>{
       const tr=el("div","track");tr.append(el("div","zero"));
-      by[gx].forEach(d=>{const x=el("div","dot g"+gx);x.style.left=(Math.max(-6,Math.min(6,d[k]))+6)/12*100+"%";x.style.top=(gx==="A"?"6px":"16px");tr.append(x)});
+      by[gx].forEach(d=>{const x=el("div","dot g"+gx);x.style.left=(Math.max(-6,Math.min(6,d[k]))+6)/12*100+"%";x.style.top=gx==="A"?"4px":"18px";tr.append(x)});
       const m=mean(by[gx].map(d=>d[k]));if(m!=null){const mk=el("div","mean g"+gx);mk.style.left=(m+6)/12*100+"%";tr.append(mk)}
       body.append(tr);
     });
