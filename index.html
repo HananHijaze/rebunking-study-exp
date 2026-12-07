@@ -28,6 +28,8 @@ label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
 .post{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:18px;margin:10px 0 14px}
+.vidwrap{position:relative;width:100%;padding-bottom:56.25%;border-radius:12px;overflow:hidden;background:#000;margin:10px 0 14px}
+.vidwrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
 .q{margin:14px 0}
 .scale{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:6px}
 .scale button{padding:10px 0;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
@@ -83,7 +85,9 @@ const DEF_POSTS=[
 "M|People are either part of the solution or they are part of the problem.",
 "N|People can contribute to a solution in many different ways."
 ].join("\n");
-const DEF_A="video-a.mp4",DEF_B="video-b.mp4";
+const DEF_A="https://youtu.be/gDfQHWQwJ8Q?si=kue3Gl_h8RDjekPT";
+const DEF_B="https://youtu.be/fPEtOaGTZ0s?si=E_3dmHbG5O581mA4";
+const cleanUrl=(u,def)=>(!u||u==="video-a.mp4"||u==="video-b.mp4")?def:u;
 const S={session:null,players:[],answers:[],uid:null};
 const isTeacher=/[?&]teacher/.test(location.search);
 let db=null,viewKey="",form=null,teacherBuilt=false,confirmReset=false;
@@ -91,12 +95,40 @@ let db=null,viewKey="",form=null,teacherBuilt=false,confirmReset=false;
 function msg(t){app.replaceChildren();const c=el("div","card");c.textContent=t;app.append(c)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const isVideo=u=>/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u||"");
+const ytId=u=>{const m=(u||"").match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);return m?m[1]:null};
+const driveId=u=>{const m=(u||"").match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);return m?m[1]:null};
 function safeUrl(u){u=u||"";return(/^https:\/\//.test(u)||!/^[a-z]+:/i.test(u))?u:"#"}
 function parsePosts(txt){return txt.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf("|");if(i<0)return null;const t=l.slice(0,i).trim().toUpperCase(),x=l.slice(i+1).trim();return(t==="M"||t==="N")&&x?{type:t,text:x}:null}).filter(Boolean)}
 const phase=()=>(S.session&&S.session.phase)||"lobby";
 const me=()=>S.players.find(p=>p.id===S.uid);
 const R=p=>db.ref(p);
 const list=v=>v?Object.keys(v).map(k=>Object.assign({id:k},v[k])):[];
+
+function watchYouTube(ifr,onDone){
+  let ready=false;
+  const attach=()=>{
+    try{
+      new window.YT.Player(ifr,{
+        events:{
+          onReady:()=>{ready=true},
+          onStateChange:e=>{if(e.data===0)onDone()}
+        }
+      });
+    }catch(e){onDone()}
+  };
+  if(window.YT&&window.YT.Player){attach()}
+  else{
+    window.onYouTubeIframeAPIReady=attach;
+    if(!document.querySelector('script[src*="youtube.com/iframe_api"]')){
+      const s=document.createElement("script");
+      s.src="https://www.youtube.com/iframe_api";
+      s.onerror=onDone;
+      document.head.append(s);
+    }
+  }
+  setTimeout(()=>{if(!ready)onDone()},4000);
+  setTimeout(onDone,85000);
+}
 
 function init(){
   if(/PASTE/.test(CONFIG.databaseURL)){msg("Setup not finished: paste your Firebase settings into index.html (step 1 of the setup guide).");return}
@@ -151,20 +183,35 @@ function renderStudent(p,g){
   }
   if(!g){c.append(el("h2",null,"Please wait"),el("p","mute","The groups were formed before you joined. Tell the teacher."));return}
   if(ph==="video"){
-    const url=g==="A"?S.session.urlA:S.session.urlB;
+    const url=g==="A"?cleanUrl(S.session.urlA,DEF_A):cleanUrl(S.session.urlB,DEF_B);
     c.append(el("h2",null,"Step 1: watch your video"),el("p",null,"Watch your video all the way through with headphones, then press the button below. Please do not talk to others."));
-    let v=null;
-    if(isVideo(url)){
-      v=document.createElement("video");v.src=safeUrl(url);v.controls=true;v.playsInline=true;v.preload="auto";
-      v.style.cssText="width:100%;border-radius:12px;background:#000";
+    const b=el("button",null,p.watched?"Done. Waiting for the others…":"I finished watching");
+    b.disabled=!!p.watched;
+    b.onclick=async()=>{b.disabled=true;try{await R("players/"+S.uid).update({watched:true})}catch(e){b.disabled=false}};
+    const yid=ytId(url),did=driveId(url);
+    if(yid){
+      b.disabled=true;
+      const wrap=el("div","vidwrap"),ifr=document.createElement("iframe");
+      ifr.src="https://www.youtube.com/embed/"+yid+"?rel=0&playsinline=1&enablejsapi=1";
+      ifr.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      ifr.allowFullscreen=true;
+      wrap.append(ifr);c.append(wrap);
+      watchYouTube(ifr,()=>{if(!p.watched)b.disabled=false});
+    }else if(did){
+      const wrap=el("div","vidwrap"),ifr=document.createElement("iframe");
+      ifr.src="https://drive.google.com/file/d/"+did+"/preview";
+      ifr.allow="autoplay";ifr.allowFullscreen=true;
+      wrap.append(ifr);c.append(wrap);
+    }else if(isVideo(url)){
+      b.disabled=true;
+      const v=document.createElement("video");v.src=safeUrl(url);v.controls=true;v.playsInline=true;v.preload="auto";
+      v.style.cssText="width:100%;border-radius:12px;background:#000;margin-bottom:12px";
       v.addEventListener("error",()=>{c.append(el("p","notice","The video could not be loaded. Tell the teacher."))});
-      c.append(v,el("p"));
+      if(!p.watched)v.addEventListener("ended",()=>{b.disabled=false});
+      c.append(v);
     }else{
       const a=el("a","btn","Open my video");a.href=safeUrl(url);a.target="_blank";a.rel="noopener noreferrer";c.append(a,el("p"));
     }
-    const b=el("button",null,p.watched?"Done. Waiting for the others…":"I finished watching");b.disabled=!!p.watched||!!v;
-    if(v&&!p.watched)v.addEventListener("ended",()=>{b.disabled=false});
-    b.onclick=async()=>{b.disabled=true;try{await R("players/"+S.uid).update({watched:true})}catch(e){b.disabled=false}};
     c.append(b);return;
   }
   if(ph==="questions"){
@@ -218,10 +265,10 @@ function buildTeacher(){
   st.append(stTxt,big,names,el("p"),row);
 
   const cfg=box("Setup (before pressing Start)");cfg.id="cfg";
-  cfg.append(el("p","mute","Group A = inoculation video, group B = control video. Use a file name from this repository (for example video-a.mp4) or a full https link."));
+  cfg.append(el("p","mute","Group A = inoculation video, group B = control video. Both YouTube links below play embedded inside the student page."));
   const mk=(id,lab,val)=>{cfg.append(el("label",null,lab));const i=el("input");i.type="text";i.id=id;i.value=val;cfg.append(i)};
-  mk("urlA","Group A video (false dichotomies)",s.urlA||DEF_A);
-  mk("urlB","Group B video (control)",s.urlB||DEF_B);
+  mk("urlA","Group A video (false dichotomies)",cleanUrl(s.urlA,DEF_A));
+  mk("urlB","Group B video (control)",cleanUrl(s.urlB,DEF_B));
   cfg.append(el("label",null,"Posts: one per line, start with M| for a manipulative post or N| for its neutral twin"));
   const ta=el("textarea");ta.id="posts";
   const sp=list(s.posts);
@@ -280,7 +327,7 @@ async function resetAll(){
   try{
     const s=S.session||{};
     await R("answers").remove();await R("players").remove();
-    await R("session").set({phase:"lobby",urlA:s.urlA||DEF_A,urlB:s.urlB||DEF_B,posts:s.posts||parsePosts(DEF_POSTS)});
+    await R("session").set({phase:"lobby",urlA:cleanUrl(s.urlA,DEF_A),urlB:cleanUrl(s.urlB,DEF_B),posts:s.posts||parsePosts(DEF_POSTS)});
   }catch(e){}
   viewKey="";
 }
