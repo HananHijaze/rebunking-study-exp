@@ -48,6 +48,20 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
 a.btn{display:inline-block;background:var(--coral);color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px}
 .hide{display:none}
+.prog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:12px}
+.pcard{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:4px solid var(--teal)}
+.pcard.b{border-top-color:var(--coral)}
+.phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ptitle{font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px}
+.pdot{width:10px;height:10px;border-radius:50%;background:var(--teal);flex-shrink:0}
+.pcard.b .pdot{background:var(--coral)}
+.pbadge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;color:var(--mute)}
+.pstat{margin-top:10px}
+.plab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:4px}
+.plab strong{color:var(--ink)}
+.pbar{height:8px;background:var(--line);border-radius:999px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--teal);border-radius:999px;transition:width .35s ease}
+.pcard.b .pbar i{background:var(--coral)}
 </style>
 </head>
 <body>
@@ -279,7 +293,7 @@ function buildTeacher(){
   sv.onclick=()=>saveCfg(true);
 
   const pr=box("2. Progress");pr.id="prog";
-  const pt=el("p");pt.id="progTxt";pr.append(pt);
+  const pg=el("div","prog-grid");pg.id="progGrid";pr.append(pg);
 
   const rs=box("3. Live results");rs.id="res";
   rs.append(el("p","mute","Discernment: recognition = manipulative minus neutral rating; trust and sharing = neutral minus manipulative. Higher = better discernment. Dots are individual students."));
@@ -292,6 +306,23 @@ async function saveCfg(manual){
   const data=Object.assign({phase:"lobby"},S.session||{},{urlA:$("#urlA").value.trim(),urlB:$("#urlB").value.trim(),posts});
   try{await R("session").set(data);if(manual)$("#svm").textContent="Saved.";return true}
   catch(e){$("#svm").textContent="Could not save: "+e.message;return false}
+}
+function renderProgCard(title,isB,total,watched,submitted){
+  const card=el("div",isB?"pcard b":"pcard");
+  const head=el("div","phead");
+  const tit=el("div","ptitle");tit.append(el("span","pdot"),document.createTextNode(title));
+  const badge=el("span","pbadge",total+(total===1?" student":" students"));
+  head.append(tit,badge);card.append(head);
+  [["Watched video",watched],["Submitted answers",submitted]].forEach(([label,count])=>{
+    const stat=el("div","pstat");
+    const lab=el("div","plab");
+    const strong=el("strong",null,count+" / "+total);
+    lab.append(el("span",null,label),strong);
+    const bar=el("div","pbar"),fill=el("i");
+    fill.style.width=(total?Math.round(count/total*100):0)+"%";
+    bar.append(fill);stat.append(lab,bar);card.append(stat);
+  });
+  return card;
 }
 function updateTeacher(){
   if(!teacherBuilt)buildTeacher();
@@ -311,7 +342,11 @@ function updateTeacher(){
   const inG=x=>S.players.filter(p=>g[p.id]===x);
   const w=x=>inG(x).filter(p=>p.watched).length,sb=x=>inG(x).filter(p=>p.submitted).length;
   $("#prog").classList.toggle("hide",ph==="lobby");
-  $("#progTxt").textContent="Group A (inoculation): "+inG("A").length+" students, "+w("A")+" watched, "+sb("A")+" submitted. Group B (control): "+inG("B").length+" students, "+w("B")+" watched, "+sb("B")+" submitted.";
+  const pg=$("#progGrid");pg.replaceChildren();
+  pg.append(
+    renderProgCard("Group A · Inoculation",false,inG("A").length,w("A"),sb("A")),
+    renderProgCard("Group B · Control",true,inG("B").length,w("B"),sb("B"))
+  );
   $("#res").classList.toggle("hide",ph==="lobby");
   if(ph!=="lobby")renderResults();
 }
