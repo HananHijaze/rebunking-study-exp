@@ -30,25 +30,29 @@ label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
 .chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
 
 /* Post Picture Container */
-.post-media{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0 14px;text-align:center}
+.post-media{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0 16px;text-align:center}
 .post-media img{max-width:100%;max-height:340px;width:auto;height:auto;border-radius:8px;display:block;margin:0 auto;object-fit:contain}
 .post-cap{margin:8px 4px 2px;font-size:15px;color:var(--ink);text-align:left}
 
-/* Wizard & Labeled Pills */
+/* Wizard & 7-Item Horizontal Toggle Bar */
 .wiz-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
 .wiz-badge{background:var(--teal-soft);color:var(--teal);font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px}
 .bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:8px 0 12px}
 .bar>i{display:block;height:100%;background:var(--teal);transition:width .25s ease}
-.q-stage{animation:fadeSlide .22s ease}
+.q-list{display:flex;flex-direction:column;gap:14px;animation:fadeSlide .22s ease}
 @keyframes fadeSlide{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.q-prompt{font-size:18px;font-weight:700;margin:4px 0 12px;line-height:1.35}
-.pills{display:flex;flex-direction:column;gap:8px}
-.pill{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;font-weight:600;font-size:15px}
-.pill:hover{border-color:var(--teal)}
-.pill .num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px;flex-shrink:0}
-.pill.on{background:var(--teal);color:#fff;border-color:var(--teal)}
-.pill.on .num{background:#fff;color:var(--teal);border-color:#fff}
-.wiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px}
+.q-block{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.q-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.q-prompt{font-size:16px;font-weight:700;line-height:1.35}
+.q-chosen{font-size:13px;font-weight:700;color:var(--teal);min-height:19px}
+.toggle-bar{display:grid;grid-template-columns:repeat(7,1fr);border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.tseg{border:0;border-right:1px solid var(--line);border-radius:0;padding:11px 0;background:transparent;color:var(--ink);font-weight:700;font-size:16px;text-align:center;transition:background .14s ease,color .14s ease}
+.tseg:last-child{border-right:0}
+.tseg:hover{background:var(--teal-soft);color:var(--teal)}
+.tseg:active{transform:none}
+.tseg.on{background:var(--teal);color:#fff}
+.t-anchors{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px;gap:8px}
+.wiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px}
 
 /* Teacher Preview Grid */
 .prev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;margin-top:10px}
@@ -154,7 +158,7 @@ const DEF_B="https://youtu.be/fPEtOaGTZ0s?si=E_3dmHbG5O581mA4";
 const cleanUrl=(u,def)=>(!u||u==="video-a.mp4"||u==="video-b.mp4")?def:u;
 const S={session:null,players:[],answers:[],uid:null};
 const isTeacher=/[?&]teacher/.test(location.search);
-let db=null,viewKey="",form=null,teacherBuilt=false,confirmReset=false,advTimer=null;
+let db=null,viewKey="",form=null,teacherBuilt=false,confirmReset=false;
 
 function msg(t){app.replaceChildren();const c=el("div","card");c.textContent=t;app.append(c)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -309,15 +313,15 @@ const QS=[
   ["s","I would share this post with people in my network."]
 ];
 
-const SCALE_LABELS=[
-  [1,"Strongly disagree"],
-  [2,"Disagree"],
-  [3,"Somewhat disagree"],
-  [4,"Neutral"],
-  [5,"Somewhat agree"],
-  [6,"Agree"],
-  [7,"Strongly agree"]
-];
+const SCALE_NAMES={
+  1:"Strongly disagree",
+  2:"Disagree",
+  3:"Somewhat disagree",
+  4:"Neutral",
+  5:"Somewhat agree",
+  6:"Agree",
+  7:"Strongly agree"
+};
 
 function renderPostMedia(post){
   const box=el("div","post-media");
@@ -339,96 +343,90 @@ function renderPostMedia(post){
 
 function renderForm(c,g){
   const posts=list(S.session.posts);
-  if(!form)form={g,order:shuffle(posts),i:0,qIdx:0,ans:[],submitting:false};
+  if(!form)form={g,order:shuffle(posts),i:0,ans:[],submitting:false};
   const f=form;
   c.replaceChildren();
   if(f.i>=f.order.length)return;
 
   const post=f.order[f.i];
   const cur=f.ans[f.i]=f.ans[f.i]||{type:post.type};
-  const [qKey,qText]=QS[f.qIdx];
-
-  const totalSteps=f.order.length*QS.length;
-  const doneSteps=f.i*QS.length+f.qIdx;
+  const isComplete=()=>Boolean(cur.m&&cur.c&&cur.t&&cur.s);
 
   const head=el("div","wiz-head");
-  head.append(
-    el("h2",null,"Post "+(f.i+1)+" of "+f.order.length),
-    el("span","wiz-badge","Question "+(f.qIdx+1)+" of "+QS.length)
-  );
+  const badge=el("span","wiz-badge");
+  head.append(el("h2",null,"Post "+(f.i+1)+" of "+f.order.length),badge);
   c.append(head);
 
   const bar=el("div","bar"),fill=el("i");
-  fill.style.width=Math.round((doneSteps/totalSteps)*100)+"%";
   bar.append(fill);c.append(bar);
 
-  c.append(renderPostMedia(post));
-
-  const stage=el("div","q-stage");
-  stage.append(el("div","q-prompt",qText));
-
-  const pills=el("div","pills");
-  const isLastPost=f.i===f.order.length-1;
-  const isLastQ=f.qIdx===QS.length-1;
-  const isFinalStep=isLastPost&&isLastQ;
-
-  const submitAll=async(btn)=>{
-    if(f.submitting)return;
-    f.submitting=true;
-    if(btn)btn.disabled=true;
-    try{
-      await R("answers/"+S.uid).set({group:g,ratings:f.ans.map(a=>({type:a.type,m:a.m,c:a.c,t:a.t,s:a.s}))});
-      await R("players/"+S.uid).update({submitted:true});
-    }catch(e){
-      f.submitting=false;
-      if(btn)btn.disabled=false;
-      c.append(el("p","mute","Could not submit: "+e.message+". Try again."));
-    }
+  const updateProgress=()=>{
+    const answeredCount=QS.filter(([k])=>cur[k]).length;
+    badge.textContent=answeredCount+" of "+QS.length+" answered";
+    const pct=Math.round(((f.i+(answeredCount/QS.length))/f.order.length)*100);
+    fill.style.width=pct+"%";
+    const nextBtn=$("#nextBtn");
+    if(nextBtn)nextBtn.disabled=!isComplete();
   };
 
-  SCALE_LABELS.forEach(([num,label])=>{
-    const b=el("button","pill"+(cur[qKey]===num?" on":""));
-    b.type="button";
-    b.append(el("span","num",String(num)),el("span",null,label));
-    b.onclick=()=>{
-      if(f.submitting)return;
-      cur[qKey]=num;
-      pills.querySelectorAll(".pill").forEach((x,ix)=>x.classList.toggle("on",ix+1===num));
-      clearTimeout(advTimer);
-      if(isFinalStep){
-        const subBtn=$("#subBtn");
-        if(subBtn)subBtn.disabled=false;
-        advTimer=setTimeout(()=>submitAll(subBtn),240);
-      }else{
-        advTimer=setTimeout(()=>{
-          if(f.qIdx<QS.length-1){
-            f.qIdx++;
-          }else{
-            f.i++;
-            f.qIdx=0;
-            window.scrollTo({top:0,behavior:"smooth"});
-          }
-          renderForm(c,g);
-        },220);
-      }
-    };
-    pills.append(b);
-  });
-  stage.append(pills);
+  /* Picture post */
+  c.append(renderPostMedia(post));
 
+  /* All 4 questions on the same page with 7-item horizontal toggle bars */
+  const qList=el("div","q-list");
+  QS.forEach(([qKey,qText],idx)=>{
+    const block=el("div","q-block");
+    const top=el("div","q-top");
+    const prompt=el("div","q-prompt",(idx+1)+". "+qText);
+    const chosen=el("div","q-chosen",cur[qKey]?cur[qKey]+" — "+SCALE_NAMES[cur[qKey]]:"");
+    top.append(prompt,chosen);
+    block.append(top);
+
+    const tbar=el("div","toggle-bar");
+    tbar.setAttribute("role","radiogroup");
+    tbar.setAttribute("aria-label",qText);
+
+    for(let num=1;num<=7;num++){
+      const seg=el("button","tseg"+(cur[qKey]===num?" on":""),String(num));
+      seg.type="button";
+      seg.title=num+" = "+SCALE_NAMES[num];
+      seg.setAttribute("aria-pressed",cur[qKey]===num?"true":"false");
+      seg.onclick=()=>{
+        if(f.submitting)return;
+        cur[qKey]=num;
+        tbar.querySelectorAll(".tseg").forEach((btn,bIdx)=>{
+          const active=(bIdx+1)===num;
+          btn.classList.toggle("on",active);
+          btn.setAttribute("aria-pressed",active?"true":"false");
+        });
+        chosen.textContent=num+" — "+SCALE_NAMES[num];
+        updateProgress();
+      };
+      tbar.append(seg);
+    }
+    block.append(tbar);
+
+    const anchors=el("div","t-anchors");
+    anchors.append(
+      el("span",null,"1 = Strongly disagree"),
+      el("span",null,"4 = Neutral"),
+      el("span",null,"7 = Strongly agree")
+    );
+    block.append(anchors);
+    qList.append(block);
+  });
+  c.append(qList);
+
+  /* Navigation footer */
+  const isLastPost=f.i===f.order.length-1;
   const nav=el("div","wiz-nav");
-  if(f.i>0||f.qIdx>0){
-    const back=el("button","alt","← Back");
+  if(f.i>0){
+    const back=el("button","alt","← Previous post");
     back.type="button";
     back.onclick=()=>{
-      clearTimeout(advTimer);
-      if(f.qIdx>0){
-        f.qIdx--;
-      }else{
-        f.i--;
-        f.qIdx=QS.length-1;
-        window.scrollTo({top:0,behavior:"smooth"});
-      }
+      if(f.submitting)return;
+      f.i--;
+      window.scrollTo({top:0,behavior:"smooth"});
       renderForm(c,g);
     };
     nav.append(back);
@@ -436,19 +434,33 @@ function renderForm(c,g){
     nav.append(el("span"));
   }
 
-  if(isFinalStep){
-    const sub=el("button",null,"Submit answers");
-    sub.id="subBtn";
-    sub.type="button";
-    sub.disabled=!(cur.m&&cur.c&&cur.t&&cur.s);
-    sub.onclick=()=>submitAll(sub);
-    nav.append(sub);
-  }else{
-    nav.append(el("span","mute","Tap an option to continue"));
-  }
+  const nextBtn=el("button",null,isLastPost?"Submit answers":"Next post →");
+  nextBtn.id="nextBtn";
+  nextBtn.type="button";
+  nextBtn.disabled=!isComplete();
+  nextBtn.onclick=async()=>{
+    if(!isComplete()||f.submitting)return;
+    if(!isLastPost){
+      f.i++;
+      window.scrollTo({top:0,behavior:"smooth"});
+      renderForm(c,g);
+      return;
+    }
+    f.submitting=true;
+    nextBtn.disabled=true;
+    try{
+      await R("answers/"+S.uid).set({group:g,ratings:f.ans.map(a=>({type:a.type,m:a.m,c:a.c,t:a.t,s:a.s}))});
+      await R("players/"+S.uid).update({submitted:true});
+    }catch(e){
+      f.submitting=false;
+      nextBtn.disabled=false;
+      c.append(el("p","mute","Could not submit: "+e.message+". Try again."));
+    }
+  };
+  nav.append(nextBtn);
+  c.append(nav);
 
-  stage.append(nav);
-  c.append(stage);
+  updateProgress();
 }
 
 /* ---------------- Teacher ---------------- */
@@ -573,14 +585,6 @@ async function resetAll(){
   viewKey="";
 }
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-function cohenD(va,vb){
-  if(va.length<2||vb.length<2)return null;
-  const ma=mean(va),mb=mean(vb);
-  const ssq=(arr,m)=>arr.reduce((acc,v)=>acc+(v-m)*(v-m),0);
-  const pv=(ssq(va,ma)+ssq(vb,mb))/(va.length+vb.length-2);
-  if(pv<=0)return null;
-  return(ma-mb)/Math.sqrt(pv);
-}
 function disc(a){
   const rt=list(a.ratings).map(r=>r);
   const M=rt.filter(r=>r.type==="M"),N=rt.filter(r=>r.type==="N");
@@ -616,11 +620,11 @@ function renderResults(){
   /* 1. Comparison Table (Live Class vs. Real Study 3) */
   const tb=el("table");
   const hr=el("tr");
-  ["Measure","Group A","Group B","Diff (A − B)","Class d","Study 3 d (N = 1,095)"].forEach(t=>hr.append(el("th",null,t)));
+  ["Measure","Group A","Group B","Diff (A − B)","Study 3 d (N = 1,095)"].forEach(t=>hr.append(el("th",null,t)));
   tb.append(hr);
   rows.forEach(([k,lab])=>{
     const va=by.A.map(d=>d[k]).filter(v=>v!=null),vb=by.B.map(d=>d[k]).filter(v=>v!=null);
-    const ma=mean(va),mb=mean(vb),cd=cohenD(va,vb);
+    const ma=mean(va),mb=mean(vb);
     const real=REAL_STUDY3.effects[k];
     const r=el("tr");
     const bc=el("td","bench-cell","+"+real.d.toFixed(2)+" (p "+real.p+")");
@@ -629,7 +633,6 @@ function renderResults(){
       el("td",null,ma==null?"–":ma.toFixed(2)),
       el("td",null,mb==null?"–":mb.toFixed(2)),
       el("td",null,ma==null||mb==null?"–":(ma-mb>=0?"+":"")+(ma-mb).toFixed(2)),
-      el("td",null,cd==null?"–":(cd>=0?"+":"")+cd.toFixed(2)),
       bc
     );
     tb.append(r);
