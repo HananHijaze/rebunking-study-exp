@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Class study: false dichotomies</title>
 <style>
-:root{--bg:#f4f8f8;--card:#fff;--ink:#12232e;--mute:#5b6f78;--teal:#0b7a75;--teal-soft:rgba(11,122,117,.1);--coral:#f25c54;--gold:#f2b134;--line:#d5e2e2;--dark:#0b3c49}
-@media (prefers-color-scheme:dark){:root{--bg:#0d1a21;--card:#16272f;--ink:#e8f0f2;--mute:#9db1b8;--teal:#2bb3ab;--teal-soft:rgba(43,179,171,.16);--line:#2a3f48}}
+:root{--bg:#f4f8f8;--card:#fff;--ink:#12232e;--mute:#5b6f78;--teal:#0b7a75;--teal-soft:rgba(11,122,117,.1);--coral:#f25c54;--gold:#e09f1f;--gold-soft:rgba(242,177,52,.18);--line:#d5e2e2;--dark:#0b3c49}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1a21;--card:#16272f;--ink:#e8f0f2;--mute:#9db1b8;--teal:#2bb3ab;--teal-soft:rgba(43,179,171,.16);--gold:#f2b134;--gold-soft:rgba(242,177,52,.2);--line:#2a3f48}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Calibri,"Segoe UI",Arial,sans-serif}
 header{background:var(--dark);color:#fff;padding:18px 20px}
@@ -65,11 +65,33 @@ label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
 .dot{position:absolute;width:12px;height:12px;border-radius:50%;margin-left:-6px;opacity:.75}
 .mean{position:absolute;top:2px;bottom:2px;width:4px;margin-left:-2px;border-radius:2px}
 .gA{background:var(--teal)}.gB{background:var(--coral)}
-.legend span{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 6px 0 12px;vertical-align:-1px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0 12px;font-size:14px}
+.legend-item{display:inline-flex;align-items:center;gap:6px}
+.legend-dot{display:inline-block;width:12px;height:12px;border-radius:50%}
+.legend-diamond{display:inline-block;width:11px;height:11px;background:var(--gold);transform:rotate(45deg);border-radius:2px}
 .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
 .notice{border-left:4px solid var(--gold);padding:8px 12px;background:var(--bg);border-radius:8px;font-size:14px}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute)}
+.bench-cell{font-weight:700;color:var(--gold)}
+.meas-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin:18px 0 4px}
+.meas-head strong{font-size:15px}
+.bench-pill{background:var(--gold-soft);color:var(--ink);border:1px solid var(--gold);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+
+/* Head-to-head Cohen's d Effect Size Chart */
+.d-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0 6px}
+.d-box h3{margin:0 0 4px;font:700 16px Cambria,Georgia,serif;color:var(--ink)}
+.d-row{margin:12px 0 4px}
+.d-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.d-label span:first-child{font-weight:700}
+.d-track{position:relative;height:28px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.d-zero{position:absolute;left:40%;top:0;bottom:0;border-left:1px dashed var(--mute)}
+.d-diamond{position:absolute;top:7px;width:13px;height:13px;margin-left:-6.5px;background:var(--gold);border:2px solid var(--card);border-radius:2px;transform:rotate(45deg);z-index:2}
+.d-class{position:absolute;top:7px;width:14px;height:14px;margin-left:-7px;background:var(--teal);border:2px solid var(--card);border-radius:50%;z-index:3}
+.d-ends{position:relative;height:16px;font-size:11px;color:var(--mute);margin-top:3px}
+.d-ends span{position:absolute;transform:translateX(-50%)}
+
 a.btn{display:inline-block;background:var(--coral);color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px}
 .hide{display:none}
 .prog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:12px}
@@ -116,6 +138,17 @@ const $=(s,r=document)=>r.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const app=$("#app");
 
+/* Published results from Roozenbeek et al. (2022), Study 3 (False Dichotomies, N = 1,095) */
+const REAL_STUDY3={
+  n:1095,
+  effects:{
+    m:{d:0.68,p:"< 0.001"},
+    c:{d:0.48,p:"< 0.001"},
+    t:{d:0.32,p:"< 0.001"},
+    s:{d:0.22,p:"< 0.001"}
+  }
+};
+
 /* 10 picture slots: 5 Manipulative (M|) and 5 Neutral (N|) */
 const DEF_POSTS=[
 "M|m1.png",
@@ -144,14 +177,12 @@ const ytId=u=>{const m=(u||"").match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|sh
 const driveId=u=>{const m=(u||"").match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);return m?m[1]:null};
 function safeUrl(u){u=u||"";return(/^https?:\/\//.test(u)||!/^[a-z]+:/i.test(u))?u:"#"}
 
-/* Convert Google Drive file links to direct image links automatically */
 function imgSrc(u){
   const did=driveId(u);
   if(did)return "https://drive.google.com/thumbnail?id="+did+"&sz=w1200";
   return safeUrl(u);
 }
 
-/* Format per line: M|image_url  OR  M|image_url|optional caption */
 function parsePosts(txt){
   return txt.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
     const parts=l.split("|");
@@ -334,7 +365,6 @@ function renderForm(c,g){
   const totalSteps=f.order.length*QS.length;
   const doneSteps=f.i*QS.length+f.qIdx;
 
-  /* Top progress header */
   const head=el("div","wiz-head");
   head.append(
     el("h2",null,"Post "+(f.i+1)+" of "+f.order.length),
@@ -346,10 +376,8 @@ function renderForm(c,g){
   fill.style.width=Math.round((doneSteps/totalSteps)*100)+"%";
   bar.append(fill);c.append(bar);
 
-  /* Pinned post image at top */
   c.append(renderPostMedia(post));
 
-  /* Single question stage */
   const stage=el("div","q-stage");
   stage.append(el("div","q-prompt",qText));
 
@@ -402,7 +430,6 @@ function renderForm(c,g){
   });
   stage.append(pills);
 
-  /* Navigation footer (Back + manual Submit on final step) */
   const nav=el("div","wiz-nav");
   if(f.i>0||f.qIdx>0){
     const back=el("button","alt","← Back");
@@ -488,8 +515,8 @@ function buildTeacher(){
   const pr=box("2. Progress");pr.id="prog";
   const pg=el("div","prog-grid");pg.id="progGrid";pr.append(pg);
 
-  const rs=box("3. Live results");rs.id="res";
-  rs.append(el("p","mute","Discernment (recognition = M − N; trust & sharing = N − M; range −6 to +6) and Confidence on manipulative posts (range 1 to 7). Higher = better. Dots are individual students."));
+  const rs=box("3. Live results vs. Roozenbeek et al. (2022) Study 3");rs.id="res";
+  rs.append(el("p","mute","Compare live classroom scores (Group A inoculation vs. Group B control) against the published Study 3 benchmark (N = 1,095; false dichotomies video)."));
   const rb=el("div");rb.id="resBody";rs.append(rb);
   teacherBuilt=true;
 }
@@ -560,6 +587,14 @@ async function resetAll(){
   viewKey="";
 }
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function cohenD(va,vb){
+  if(va.length<2||vb.length<2)return null;
+  const ma=mean(va),mb=mean(vb);
+  const ssq=(arr,m)=>arr.reduce((acc,v)=>acc+(v-m)*(v-m),0);
+  const pv=(ssq(va,ma)+ssq(vb,mb))/(va.length+vb.length-2);
+  if(pv<=0)return null;
+  return(ma-mb)/Math.sqrt(pv);
+}
 function disc(a){
   const rt=list(a.ratings).map(r=>r);
   const M=rt.filter(r=>r.type==="M"),N=rt.filter(r=>r.type==="N");
@@ -568,27 +603,115 @@ function disc(a){
   const cm=M.map(r=>r.c).filter(v=>v!=null);
   return{m:f("m")-h("m"),c:cm.length?mean(cm):null,t:h("t")-f("t"),s:h("s")-f("s")};
 }
+function makeLegendItem(cls,text){
+  const item=el("span","legend-item");
+  item.append(el("span",cls),document.createTextNode(text));
+  return item;
+}
 function renderResults(){
   const body=$("#resBody");body.replaceChildren();
   const by={A:[],B:[]};
   S.answers.forEach(a=>{const d=a.ratings&&disc(a);if(d&&by[a.group])by[a.group].push(d)});
-  const lg=el("div","legend");lg.append(el("span","gA"),document.createTextNode("Group A, inoculation (n = "+by.A.length+")"),el("span","gB"),document.createTextNode("Group B, control (n = "+by.B.length+")"));body.append(lg);
-  if(!by.A.length&&!by.B.length){body.append(el("p","mute","Waiting for the first submissions…"));return}
+
+  const lg=el("div","legend");
+  lg.append(
+    makeLegendItem("legend-dot gA","Group A, inoculation (n = "+by.A.length+")"),
+    makeLegendItem("legend-dot gB","Group B, control (n = "+by.B.length+")"),
+    makeLegendItem("legend-diamond","Roozenbeek et al. Study 3 (N = "+REAL_STUDY3.n+")")
+  );
+  body.append(lg);
+
   const rows=[
     ["m","Technique recognition",false],
     ["c","Confidence (manipulative posts)",true],
     ["t","Trustworthiness discernment",false],
     ["s","Sharing discernment",false]
   ];
-  const tb=el("table");const hr=el("tr");["Measure","Group A mean","Group B mean","Difference (A − B)"].forEach(t=>hr.append(el("th",null,t)));tb.append(hr);
+
+  /* 1. Comparison Table (Live Class vs. Real Study 3) */
+  const tb=el("table");
+  const hr=el("tr");
+  ["Measure","Group A","Group B","Diff (A − B)","Class d","Study 3 d (N = 1,095)"].forEach(t=>hr.append(el("th",null,t)));
+  tb.append(hr);
   rows.forEach(([k,lab])=>{
     const va=by.A.map(d=>d[k]).filter(v=>v!=null),vb=by.B.map(d=>d[k]).filter(v=>v!=null);
-    const ma=mean(va),mb=mean(vb);
-    const r=el("tr");r.append(el("td",null,lab),el("td",null,ma==null?"–":ma.toFixed(2)),el("td",null,mb==null?"–":mb.toFixed(2)),el("td",null,ma==null||mb==null?"–":(ma-mb).toFixed(2)));tb.append(r);
+    const ma=mean(va),mb=mean(vb),cd=cohenD(va,vb);
+    const real=REAL_STUDY3.effects[k];
+    const r=el("tr");
+    const bc=el("td","bench-cell","+"+real.d.toFixed(2)+" (p "+real.p+")");
+    r.append(
+      el("td",null,lab),
+      el("td",null,ma==null?"–":ma.toFixed(2)),
+      el("td",null,mb==null?"–":mb.toFixed(2)),
+      el("td",null,ma==null||mb==null?"–":(ma-mb>=0?"+":"")+(ma-mb).toFixed(2)),
+      el("td",null,cd==null?"–":(cd>=0?"+":"")+cd.toFixed(2)),
+      bc
+    );
+    tb.append(r);
   });
   body.append(tb);
+
+  /* 2. Head-to-Head Standardized Effect Size Graph (Cohen's d: -1.0 to +1.5) */
+  const dBox=el("div","d-box");
+  dBox.append(
+    el("h3",null,"Effect size comparison (Cohen’s d: Inoculation vs. Control)"),
+    el("p","mute","Gold diamonds show the published Study 3 results (Roozenbeek et al., 2022, Fig. 2). Teal circles show your live class effect size once at least 2 students per group submit.")
+  );
+  const dPos=v=>((Math.max(-1.0,Math.min(1.5,v))+1.0)/2.5*100+"%");
+  rows.forEach(([k,lab])=>{
+    const va=by.A.map(d=>d[k]).filter(v=>v!=null),vb=by.B.map(d=>d[k]).filter(v=>v!=null);
+    const cd=cohenD(va,vb);
+    const real=REAL_STUDY3.effects[k];
+
+    const row=el("div","d-row");
+    const top=el("div","d-label");
+    const statusTxt=cd!=null
+      ? ("Class d = "+(cd>=0?"+":"")+cd.toFixed(2)+"  |  Study 3 d = +"+real.d.toFixed(2))
+      : ("Study 3 d = +"+real.d.toFixed(2)+" (p "+real.p+")  |  Class d needs ≥2 per group");
+    top.append(el("span",null,lab),el("span","mute",statusTxt));
+    row.append(top);
+
+    const tr=el("div","d-track");
+    tr.append(el("div","d-zero"));
+
+    const dm=el("div","d-diamond");
+    dm.style.left=dPos(real.d);
+    dm.title="Study 3 (N = 1,095): d = +"+real.d.toFixed(2);
+    tr.append(dm);
+
+    if(cd!=null){
+      const cl=el("div","d-class");
+      cl.style.left=dPos(cd);
+      cl.title="Live Class: d = "+(cd>=0?"+":"")+cd.toFixed(2);
+      tr.append(cl);
+    }
+    row.append(tr);
+    dBox.append(row);
+  });
+  const dEnds=el("div","d-ends");
+  [[-1.0,"−1.0"],[0,"0 (No effect)"],[0.5,"+0.5"],[1.0,"+1.0"],[1.5,"+1.5"]].forEach(([val,txt])=>{
+    const sp=el("span",null,txt);
+    sp.style.left=dPos(val);
+    dEnds.append(sp);
+  });
+  dBox.append(dEnds);
+  body.append(dBox);
+
+  if(!by.A.length&&!by.B.length){
+    body.append(el("p","mute","Waiting for student submissions to plot individual class tracks below…"));
+    return;
+  }
+
+  /* 3. Individual Student Distribution Tracks */
   rows.forEach(([k,lab,isConf])=>{
-    const lp=el("p",null,lab);lp.style.cssText="margin:16px 0 0;font-weight:700";body.append(lp);
+    const real=REAL_STUDY3.effects[k];
+    const mh=el("div","meas-head");
+    mh.append(
+      el("strong",null,lab),
+      el("span","bench-pill","Study 3 benchmark: d = +"+real.d.toFixed(2)+" (p "+real.p+")")
+    );
+    body.append(mh);
+
     const pos=v=>isConf?((Math.max(1,Math.min(7,v))-1)/6*100+"%"):((Math.max(-6,Math.min(6,v))+6)/12*100+"%");
     ["A","B"].forEach(gx=>{
       const tr=el("div","track");tr.append(el("div","zero"));
@@ -602,7 +725,7 @@ function renderResults(){
     else e.append(el("span",null,"−6"),el("span",null,"0"),el("span",null,"+6"));
     body.append(e);
   });
-  body.append(el("p","mute","Small groups cannot show reliable effects. Use this to discuss statistical power (the paper’s Study 3 recognition effect was d = 0.68 with about 550 per group)."));
+  body.append(el("p","mute","Statistical power note: Roozenbeek et al. (2022) tested N = 1,095 (~550 per group) in Study 3 to detect these effects reliably; small classroom samples will naturally show wider variance around the gold benchmarks."));
 }
 init();
 })();
