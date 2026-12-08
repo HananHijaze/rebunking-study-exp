@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Class study: false dichotomies</title>
 <style>
-:root{--bg:#f4f8f8;--card:#fff;--ink:#12232e;--mute:#5b6f78;--teal:#0b7a75;--coral:#f25c54;--gold:#f2b134;--line:#d5e2e2;--dark:#0b3c49}
-@media (prefers-color-scheme:dark){:root{--bg:#0d1a21;--card:#16272f;--ink:#e8f0f2;--mute:#9db1b8;--teal:#2bb3ab;--line:#2a3f48}}
+:root{--bg:#f4f8f8;--card:#fff;--ink:#12232e;--mute:#5b6f78;--teal:#0b7a75;--teal-soft:rgba(11,122,117,.1);--coral:#f25c54;--gold:#f2b134;--line:#d5e2e2;--dark:#0b3c49}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1a21;--card:#16272f;--ink:#e8f0f2;--mute:#9db1b8;--teal:#2bb3ab;--teal-soft:rgba(43,179,171,.16);--line:#2a3f48}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Calibri,"Segoe UI",Arial,sans-serif}
 header{background:var(--dark);color:#fff;padding:18px 20px}
@@ -15,34 +15,58 @@ header p{margin:2px 0 0;color:#cfe3e3;font-size:14px}
 main{max-width:860px;margin:0 auto;padding:18px 16px 40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
 h2{font:700 20px Cambria,Georgia,serif;margin:0 0 8px;color:var(--teal)}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 18px;font-weight:700;background:var(--teal);color:#fff}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 18px;font-weight:700;background:var(--teal);color:#fff;transition:transform .12s ease,background .15s ease,border-color .15s ease}
+button:active{transform:scale(.98)}
 button.alt{background:transparent;color:var(--teal);border:2px solid var(--teal)}
 button.danger{background:var(--coral)}
 button:disabled{opacity:.45;cursor:not-allowed}
 input[type=text],input[type=password],textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-textarea{min-height:170px;font-size:14px}
+textarea{min-height:220px;font-size:14px;font-family:Consolas,Monaco,monospace}
 label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .big{font:700 40px Cambria,Georgia,serif;color:var(--teal)}
 .mute{color:var(--mute);font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
-.post{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:18px;margin:10px 0 14px}
+
+/* Post Picture Container */
+.post-media{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0 14px;text-align:center}
+.post-media img{max-width:100%;max-height:340px;width:auto;height:auto;border-radius:8px;display:block;margin:0 auto;object-fit:contain}
+.post-cap{margin:8px 4px 2px;font-size:15px;color:var(--ink);text-align:left}
+
+/* Wizard & Labeled Pills */
+.wiz-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.wiz-badge{background:var(--teal-soft);color:var(--teal);font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:8px 0 12px}
+.bar>i{display:block;height:100%;background:var(--teal);transition:width .25s ease}
+.q-stage{animation:fadeSlide .22s ease}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.q-prompt{font-size:18px;font-weight:700;margin:4px 0 12px;line-height:1.35}
+.pills{display:flex;flex-direction:column;gap:8px}
+.pill{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;font-weight:600;font-size:15px}
+.pill:hover{border-color:var(--teal)}
+.pill .num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px;flex-shrink:0}
+.pill.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.pill.on .num{background:#fff;color:var(--teal);border-color:#fff}
+.wiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px}
+
+/* Teacher Preview Grid */
+.prev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;margin-top:10px}
+.prev-item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px;font-size:12px}
+.prev-item img{width:100%;height:84px;object-fit:cover;border-radius:6px;display:block;background:#000}
+.prev-tag{display:inline-block;font-weight:700;padding:1px 7px;border-radius:999px;margin-bottom:4px;font-size:11px}
+.prev-tag.M{background:rgba(242,92,84,.16);color:var(--coral)}
+.prev-tag.N{background:var(--teal-soft);color:var(--teal)}
+
 .vidwrap{position:relative;width:100%;padding-bottom:56.25%;border-radius:12px;overflow:hidden;background:#000;margin:10px 0 14px}
 .vidwrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
-.q{margin:14px 0}
-.scale{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:6px}
-.scale button{padding:10px 0;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
-.scale button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
-.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
-.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:8px 0}
-.bar>i{display:block;height:100%;background:var(--coral)}
 .track{position:relative;height:34px;border-radius:8px;background:var(--bg);border:1px solid var(--line);margin:6px 0 2px}
 .zero{position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed var(--mute)}
 .dot{position:absolute;width:12px;height:12px;border-radius:50%;margin-left:-6px;opacity:.75}
 .mean{position:absolute;top:2px;bottom:2px;width:4px;margin-left:-2px;border-radius:2px}
 .gA{background:var(--teal)}.gB{background:var(--coral)}
 .legend span{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 6px 0 12px;vertical-align:-1px}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
 .notice{border-left:4px solid var(--gold);padding:8px 12px;background:var(--bg);border-radius:8px;font-size:14px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
@@ -91,28 +115,54 @@ const TEACHER_PASSWORD="1234";
 const $=(s,r=document)=>r.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const app=$("#app");
+
+/* 10 picture slots: 5 Manipulative (M|) and 5 Neutral (N|) */
 const DEF_POSTS=[
-"M|We either need to improve our education system or deal with crime on the streets.",
-"N|Improving our education system is one of several ways to help reduce crime on the streets.",
-"M|Caffeine either keeps you awake for 4 hours or it has no effect at all.",
-"N|Caffeine can keep some people awake for a few hours, though the effect varies from person to person.",
-"M|People are either part of the solution or they are part of the problem.",
-"N|People can contribute to a solution in many different ways."
+"M|m1.png",
+"N|n1.png",
+"M|m2.png",
+"N|n2.png",
+"M|m3.png",
+"N|n3.png",
+"M|m4.png",
+"N|n4.png",
+"M|m5.png",
+"N|n5.png"
 ].join("\n");
+
 const DEF_A="https://youtu.be/gDfQHWQwJ8Q?si=kue3Gl_h8RDjekPT";
 const DEF_B="https://youtu.be/fPEtOaGTZ0s?si=E_3dmHbG5O581mA4";
 const cleanUrl=(u,def)=>(!u||u==="video-a.mp4"||u==="video-b.mp4")?def:u;
 const S={session:null,players:[],answers:[],uid:null};
 const isTeacher=/[?&]teacher/.test(location.search);
-let db=null,viewKey="",form=null,teacherBuilt=false,confirmReset=false;
+let db=null,viewKey="",form=null,teacherBuilt=false,confirmReset=false,advTimer=null;
 
 function msg(t){app.replaceChildren();const c=el("div","card");c.textContent=t;app.append(c)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const isVideo=u=>/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u||"");
 const ytId=u=>{const m=(u||"").match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);return m?m[1]:null};
 const driveId=u=>{const m=(u||"").match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);return m?m[1]:null};
-function safeUrl(u){u=u||"";return(/^https:\/\//.test(u)||!/^[a-z]+:/i.test(u))?u:"#"}
-function parsePosts(txt){return txt.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf("|");if(i<0)return null;const t=l.slice(0,i).trim().toUpperCase(),x=l.slice(i+1).trim();return(t==="M"||t==="N")&&x?{type:t,text:x}:null}).filter(Boolean)}
+function safeUrl(u){u=u||"";return(/^https?:\/\//.test(u)||!/^[a-z]+:/i.test(u))?u:"#"}
+
+/* Convert Google Drive file links to direct image links automatically */
+function imgSrc(u){
+  const did=driveId(u);
+  if(did)return "https://drive.google.com/thumbnail?id="+did+"&sz=w1200";
+  return safeUrl(u);
+}
+
+/* Format per line: M|image_url  OR  M|image_url|optional caption */
+function parsePosts(txt){
+  return txt.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
+    const parts=l.split("|");
+    if(parts.length<2)return null;
+    const t=parts[0].trim().toUpperCase();
+    const img=parts[1].trim();
+    const text=parts.slice(2).join("|").trim();
+    return(t==="M"||t==="N")&&img?{type:t,img,text}:null;
+  }).filter(Boolean);
+}
+
 const phase=()=>(S.session&&S.session.phase)||"lobby";
 const me=()=>S.players.find(p=>p.id===S.uid);
 const R=p=>db.ref(p);
@@ -234,36 +284,158 @@ function renderStudent(p,g){
   }
   c.append(el("h2",null,"Finished"),el("p",null,"The session is over. Thank you for taking part."));
 }
-const QS=[["m","This post contains a false dichotomy."],["t","This post is trustworthy."],["s","I would share this post with people in my network."]];
+
+const QS=[
+  ["m","This post contains a false dichotomy."],
+  ["c","I am confident in my assessment of whether this post contains a false dichotomy."],
+  ["t","This post is trustworthy."],
+  ["s","I would share this post with people in my network."]
+];
+
+const SCALE_LABELS=[
+  [1,"Strongly disagree"],
+  [2,"Disagree"],
+  [3,"Somewhat disagree"],
+  [4,"Neutral"],
+  [5,"Somewhat agree"],
+  [6,"Agree"],
+  [7,"Strongly agree"]
+];
+
+function renderPostMedia(post){
+  const box=el("div","post-media");
+  if(post.img){
+    const im=document.createElement("img");
+    im.src=imgSrc(post.img);
+    im.alt="Social media post";
+    im.onerror=()=>{
+      im.remove();
+      box.append(el("p","notice","Image failed to load: "+post.img));
+    };
+    box.append(im);
+  }
+  if(post.text){
+    box.append(el("div","post-cap",post.text));
+  }
+  return box;
+}
+
 function renderForm(c,g){
   const posts=list(S.session.posts);
-  if(!form)form={g,order:shuffle(posts),i:0,ans:[]};
+  if(!form)form={g,order:shuffle(posts),i:0,qIdx:0,ans:[],submitting:false};
   const f=form;
   c.replaceChildren();
   if(f.i>=f.order.length)return;
-  const post=f.order[f.i],cur=f.ans[f.i]=f.ans[f.i]||{type:post.type};
-  c.append(el("h2",null,"Post "+(f.i+1)+" of "+f.order.length));
-  const bar=el("div","bar"),fill=el("i");fill.style.width=(f.i/f.order.length*100)+"%";bar.append(fill);c.append(bar);
-  c.append(el("div","post",post.text));
-  const next=el("button",null,f.i===f.order.length-1?"Submit answers":"Next post");
-  const chk=()=>{next.disabled=!(cur.m&&cur.t&&cur.s)};
-  QS.forEach(([k,txt])=>{
-    const q=el("div","q");q.append(el("strong",null,txt));
-    const sc=el("div","scale");
-    for(let n=1;n<=7;n++){const b=el("button",cur[k]===n?"on":"",String(n));b.onclick=()=>{cur[k]=n;sc.querySelectorAll("button").forEach((x,ix)=>x.classList.toggle("on",ix+1===n));chk()};sc.append(b)}
-    const e=el("div","ends");e.append(el("span",null,"1 = Strongly disagree"),el("span",null,"7 = Strongly agree"));
-    q.append(sc,e);c.append(q);
-  });
-  chk();
-  next.onclick=async()=>{
-    if(f.i<f.order.length-1){f.i++;renderForm(c,g);window.scrollTo(0,0);return}
-    next.disabled=true;
+
+  const post=f.order[f.i];
+  const cur=f.ans[f.i]=f.ans[f.i]||{type:post.type};
+  const [qKey,qText]=QS[f.qIdx];
+
+  const totalSteps=f.order.length*QS.length;
+  const doneSteps=f.i*QS.length+f.qIdx;
+
+  /* Top progress header */
+  const head=el("div","wiz-head");
+  head.append(
+    el("h2",null,"Post "+(f.i+1)+" of "+f.order.length),
+    el("span","wiz-badge","Question "+(f.qIdx+1)+" of "+QS.length)
+  );
+  c.append(head);
+
+  const bar=el("div","bar"),fill=el("i");
+  fill.style.width=Math.round((doneSteps/totalSteps)*100)+"%";
+  bar.append(fill);c.append(bar);
+
+  /* Pinned post image at top */
+  c.append(renderPostMedia(post));
+
+  /* Single question stage */
+  const stage=el("div","q-stage");
+  stage.append(el("div","q-prompt",qText));
+
+  const pills=el("div","pills");
+  const isLastPost=f.i===f.order.length-1;
+  const isLastQ=f.qIdx===QS.length-1;
+  const isFinalStep=isLastPost&&isLastQ;
+
+  const submitAll=async(btn)=>{
+    if(f.submitting)return;
+    f.submitting=true;
+    if(btn)btn.disabled=true;
     try{
-      await R("answers/"+S.uid).set({group:g,ratings:f.ans.map(a=>({type:a.type,m:a.m,t:a.t,s:a.s}))});
+      await R("answers/"+S.uid).set({group:g,ratings:f.ans.map(a=>({type:a.type,m:a.m,c:a.c,t:a.t,s:a.s}))});
       await R("players/"+S.uid).update({submitted:true});
-    }catch(e){next.disabled=false;c.append(el("p","mute","Could not submit: "+e.message+". Try again."))}
+    }catch(e){
+      f.submitting=false;
+      if(btn)btn.disabled=false;
+      c.append(el("p","mute","Could not submit: "+e.message+". Try again."));
+    }
   };
-  c.append(next);
+
+  SCALE_LABELS.forEach(([num,label])=>{
+    const b=el("button","pill"+(cur[qKey]===num?" on":""));
+    b.type="button";
+    b.append(el("span","num",String(num)),el("span",null,label));
+    b.onclick=()=>{
+      if(f.submitting)return;
+      cur[qKey]=num;
+      pills.querySelectorAll(".pill").forEach((x,ix)=>x.classList.toggle("on",ix+1===num));
+      clearTimeout(advTimer);
+      if(isFinalStep){
+        const subBtn=$("#subBtn");
+        if(subBtn)subBtn.disabled=false;
+        advTimer=setTimeout(()=>submitAll(subBtn),240);
+      }else{
+        advTimer=setTimeout(()=>{
+          if(f.qIdx<QS.length-1){
+            f.qIdx++;
+          }else{
+            f.i++;
+            f.qIdx=0;
+            window.scrollTo({top:0,behavior:"smooth"});
+          }
+          renderForm(c,g);
+        },220);
+      }
+    };
+    pills.append(b);
+  });
+  stage.append(pills);
+
+  /* Navigation footer (Back + manual Submit on final step) */
+  const nav=el("div","wiz-nav");
+  if(f.i>0||f.qIdx>0){
+    const back=el("button","alt","← Back");
+    back.type="button";
+    back.onclick=()=>{
+      clearTimeout(advTimer);
+      if(f.qIdx>0){
+        f.qIdx--;
+      }else{
+        f.i--;
+        f.qIdx=QS.length-1;
+        window.scrollTo({top:0,behavior:"smooth"});
+      }
+      renderForm(c,g);
+    };
+    nav.append(back);
+  }else{
+    nav.append(el("span"));
+  }
+
+  if(isFinalStep){
+    const sub=el("button",null,"Submit answers");
+    sub.id="subBtn";
+    sub.type="button";
+    sub.disabled=!(cur.m&&cur.c&&cur.t&&cur.s);
+    sub.onclick=()=>submitAll(sub);
+    nav.append(sub);
+  }else{
+    nav.append(el("span","mute","Tap an option to continue"));
+  }
+
+  stage.append(nav);
+  c.append(stage);
 }
 
 /* ---------------- Teacher ---------------- */
@@ -283,28 +455,49 @@ function buildTeacher(){
   const mk=(id,lab,val)=>{cfg.append(el("label",null,lab));const i=el("input");i.type="text";i.id=id;i.value=val;cfg.append(i)};
   mk("urlA","Group A video (false dichotomies)",cleanUrl(s.urlA,DEF_A));
   mk("urlB","Group B video (control)",cleanUrl(s.urlB,DEF_B));
-  cfg.append(el("label",null,"Posts: one per line, start with M| for a manipulative post or N| for its neutral twin"));
+  cfg.append(el("label",null,"Picture posts (10 total: 5 M| manipulative and 5 N| neutral) — format: M|image_url or M|image_url|caption"));
   const ta=el("textarea");ta.id="posts";
   const sp=list(s.posts);
-  ta.value=sp.length?sp.map(p=>p.type+"|"+p.text).join("\n"):DEF_POSTS;cfg.append(ta);
-  cfg.append(el("p","notice","The sample posts are examples only. Replace them with the Study 3 stimuli from osf.io/3769y (translated if needed), 5 manipulative and 5 neutral twins."));
+  ta.value=sp.length?sp.map(p=>p.type+"|"+(p.img||"")+(p.text?"|"+p.text:"")).join("\n"):DEF_POSTS;cfg.append(ta);
+
+  const prevWrap=el("div","prev-grid");prevWrap.id="prevGrid";
+  cfg.append(prevWrap);
+  const renderPreviews=()=>{
+    prevWrap.replaceChildren();
+    parsePosts(ta.value).forEach((p,idx)=>{
+      const item=el("div","prev-item");
+      const tag=el("span","prev-tag "+p.type,(p.type==="M"?"Manipulative #":"Neutral #")+(idx+1));
+      const im=document.createElement("img");
+      im.src=imgSrc(p.img);
+      im.alt=p.img;
+      im.onerror=()=>{im.style.opacity="0.25"};
+      const cap=el("div","mute",p.img.split("/").pop());
+      cap.style.cssText="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px;font-size:11px";
+      item.append(tag,im,cap);
+      prevWrap.append(item);
+    });
+  };
+  ta.addEventListener("input",renderPreviews);
+  renderPreviews();
+
+  cfg.append(el("p","notice","Put your 5 manipulative (M|) and 5 neutral (N|) image URLs or filenames (placed in the same folder as index.html) above, then click Save settings to verify thumbnails."));
   const sv=el("button","alt","Save settings");cfg.append(el("p"),sv);
   const svm=el("span","mute");svm.id="svm";cfg.append(" ",svm);
-  sv.onclick=()=>saveCfg(true);
+  sv.onclick=()=>{renderPreviews();saveCfg(true)};
 
   const pr=box("2. Progress");pr.id="prog";
   const pg=el("div","prog-grid");pg.id="progGrid";pr.append(pg);
 
   const rs=box("3. Live results");rs.id="res";
-  rs.append(el("p","mute","Discernment: recognition = manipulative minus neutral rating; trust and sharing = neutral minus manipulative. Higher = better discernment. Dots are individual students."));
+  rs.append(el("p","mute","Discernment (recognition = M − N; trust & sharing = N − M; range −6 to +6) and Confidence on manipulative posts (range 1 to 7). Higher = better. Dots are individual students."));
   const rb=el("div");rb.id="resBody";rs.append(rb);
   teacherBuilt=true;
 }
 async function saveCfg(manual){
   const posts=parsePosts($("#posts").value);
-  if(!posts.length){$("#svm").textContent="Add at least one post (M| or N| at the start of the line).";return false}
+  if(!posts.length){$("#svm").textContent="Add at least one post (M|image_url or N|image_url).";return false}
   const data=Object.assign({phase:"lobby"},S.session||{},{urlA:$("#urlA").value.trim(),urlB:$("#urlB").value.trim(),posts});
-  try{await R("session").set(data);if(manual)$("#svm").textContent="Saved.";return true}
+  try{await R("session").set(data);if(manual)$("#svm").textContent="Saved ("+posts.length+" pictures).";return true}
   catch(e){$("#svm").textContent="Could not save: "+e.message;return false}
 }
 function renderProgCard(title,isB,total,watched,submitted){
@@ -372,7 +565,8 @@ function disc(a){
   const M=rt.filter(r=>r.type==="M"),N=rt.filter(r=>r.type==="N");
   if(!M.length||!N.length)return null;
   const f=k=>mean(M.map(r=>r[k])),h=k=>mean(N.map(r=>r[k]));
-  return{m:f("m")-h("m"),t:h("t")-f("t"),s:h("s")-f("s")};
+  const cm=M.map(r=>r.c).filter(v=>v!=null);
+  return{m:f("m")-h("m"),c:cm.length?mean(cm):null,t:h("t")-f("t"),s:h("s")-f("s")};
 }
 function renderResults(){
   const body=$("#resBody");body.replaceChildren();
@@ -380,22 +574,33 @@ function renderResults(){
   S.answers.forEach(a=>{const d=a.ratings&&disc(a);if(d&&by[a.group])by[a.group].push(d)});
   const lg=el("div","legend");lg.append(el("span","gA"),document.createTextNode("Group A, inoculation (n = "+by.A.length+")"),el("span","gB"),document.createTextNode("Group B, control (n = "+by.B.length+")"));body.append(lg);
   if(!by.A.length&&!by.B.length){body.append(el("p","mute","Waiting for the first submissions…"));return}
-  const rows=[["m","Technique recognition"],["t","Trustworthiness discernment"],["s","Sharing discernment"]];
+  const rows=[
+    ["m","Technique recognition",false],
+    ["c","Confidence (manipulative posts)",true],
+    ["t","Trustworthiness discernment",false],
+    ["s","Sharing discernment",false]
+  ];
   const tb=el("table");const hr=el("tr");["Measure","Group A mean","Group B mean","Difference (A − B)"].forEach(t=>hr.append(el("th",null,t)));tb.append(hr);
   rows.forEach(([k,lab])=>{
-    const ma=mean(by.A.map(d=>d[k])),mb=mean(by.B.map(d=>d[k]));
+    const va=by.A.map(d=>d[k]).filter(v=>v!=null),vb=by.B.map(d=>d[k]).filter(v=>v!=null);
+    const ma=mean(va),mb=mean(vb);
     const r=el("tr");r.append(el("td",null,lab),el("td",null,ma==null?"–":ma.toFixed(2)),el("td",null,mb==null?"–":mb.toFixed(2)),el("td",null,ma==null||mb==null?"–":(ma-mb).toFixed(2)));tb.append(r);
   });
   body.append(tb);
-  rows.forEach(([k,lab])=>{
+  rows.forEach(([k,lab,isConf])=>{
     const lp=el("p",null,lab);lp.style.cssText="margin:16px 0 0;font-weight:700";body.append(lp);
+    const pos=v=>isConf?((Math.max(1,Math.min(7,v))-1)/6*100+"%"):((Math.max(-6,Math.min(6,v))+6)/12*100+"%");
     ["A","B"].forEach(gx=>{
       const tr=el("div","track");tr.append(el("div","zero"));
-      by[gx].forEach(d=>{const x=el("div","dot g"+gx);x.style.left=(Math.max(-6,Math.min(6,d[k]))+6)/12*100+"%";x.style.top=gx==="A"?"4px":"18px";tr.append(x)});
-      const m=mean(by[gx].map(d=>d[k]));if(m!=null){const mk=el("div","mean g"+gx);mk.style.left=(m+6)/12*100+"%";tr.append(mk)}
+      const vals=by[gx].map(d=>d[k]).filter(v=>v!=null);
+      vals.forEach(v=>{const x=el("div","dot g"+gx);x.style.left=pos(v);x.style.top=gx==="A"?"4px":"18px";tr.append(x)});
+      const m=mean(vals);if(m!=null){const mk=el("div","mean g"+gx);mk.style.left=pos(m);tr.append(mk)}
       body.append(tr);
     });
-    const e=el("div","ends");e.append(el("span",null,"−6"),el("span",null,"0"),el("span",null,"+6"));body.append(e);
+    const e=el("div","ends");
+    if(isConf)e.append(el("span",null,"1"),el("span",null,"4"),el("span",null,"7"));
+    else e.append(el("span",null,"−6"),el("span",null,"0"),el("span",null,"+6"));
+    body.append(e);
   });
   body.append(el("p","mute","Small groups cannot show reliable effects. Use this to discuss statistical power (the paper’s Study 3 recognition effect was d = 0.68 with about 550 per group)."));
 }
