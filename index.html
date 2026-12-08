@@ -68,7 +68,6 @@ label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
 .legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0 12px;font-size:14px}
 .legend-item{display:inline-flex;align-items:center;gap:6px}
 .legend-dot{display:inline-block;width:12px;height:12px;border-radius:50%}
-.legend-diamond{display:inline-block;width:11px;height:11px;background:var(--gold);transform:rotate(45deg);border-radius:2px}
 .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
 .notice{border-left:4px solid var(--gold);padding:8px 12px;background:var(--bg);border-radius:8px;font-size:14px}
 table{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
@@ -78,19 +77,6 @@ th{font-size:13px;color:var(--mute)}
 .meas-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin:18px 0 4px}
 .meas-head strong{font-size:15px}
 .bench-pill{background:var(--gold-soft);color:var(--ink);border:1px solid var(--gold);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
-
-/* Head-to-head Cohen's d Effect Size Chart */
-.d-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0 6px}
-.d-box h3{margin:0 0 4px;font:700 16px Cambria,Georgia,serif;color:var(--ink)}
-.d-row{margin:12px 0 4px}
-.d-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
-.d-label span:first-child{font-weight:700}
-.d-track{position:relative;height:28px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
-.d-zero{position:absolute;left:40%;top:0;bottom:0;border-left:1px dashed var(--mute)}
-.d-diamond{position:absolute;top:7px;width:13px;height:13px;margin-left:-6.5px;background:var(--gold);border:2px solid var(--card);border-radius:2px;transform:rotate(45deg);z-index:2}
-.d-class{position:absolute;top:7px;width:14px;height:14px;margin-left:-7px;background:var(--teal);border:2px solid var(--card);border-radius:50%;z-index:3}
-.d-ends{position:relative;height:16px;font-size:11px;color:var(--mute);margin-top:3px}
-.d-ends span{position:absolute;transform:translateX(-50%)}
 
 a.btn{display:inline-block;background:var(--coral);color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px}
 .hide{display:none}
@@ -616,8 +602,7 @@ function renderResults(){
   const lg=el("div","legend");
   lg.append(
     makeLegendItem("legend-dot gA","Group A, inoculation (n = "+by.A.length+")"),
-    makeLegendItem("legend-dot gB","Group B, control (n = "+by.B.length+")"),
-    makeLegendItem("legend-diamond","Roozenbeek et al. Study 3 (N = "+REAL_STUDY3.n+")")
+    makeLegendItem("legend-dot gB","Group B, control (n = "+by.B.length+")")
   );
   body.append(lg);
 
@@ -651,58 +636,12 @@ function renderResults(){
   });
   body.append(tb);
 
-  /* 2. Head-to-Head Standardized Effect Size Graph (Cohen's d: -1.0 to +1.5) */
-  const dBox=el("div","d-box");
-  dBox.append(
-    el("h3",null,"Effect size comparison (Cohen’s d: Inoculation vs. Control)"),
-    el("p","mute","Gold diamonds show the published Study 3 results (Roozenbeek et al., 2022, Fig. 2). Teal circles show your live class effect size once at least 2 students per group submit.")
-  );
-  const dPos=v=>((Math.max(-1.0,Math.min(1.5,v))+1.0)/2.5*100+"%");
-  rows.forEach(([k,lab])=>{
-    const va=by.A.map(d=>d[k]).filter(v=>v!=null),vb=by.B.map(d=>d[k]).filter(v=>v!=null);
-    const cd=cohenD(va,vb);
-    const real=REAL_STUDY3.effects[k];
-
-    const row=el("div","d-row");
-    const top=el("div","d-label");
-    const statusTxt=cd!=null
-      ? ("Class d = "+(cd>=0?"+":"")+cd.toFixed(2)+"  |  Study 3 d = +"+real.d.toFixed(2))
-      : ("Study 3 d = +"+real.d.toFixed(2)+" (p "+real.p+")  |  Class d needs ≥2 per group");
-    top.append(el("span",null,lab),el("span","mute",statusTxt));
-    row.append(top);
-
-    const tr=el("div","d-track");
-    tr.append(el("div","d-zero"));
-
-    const dm=el("div","d-diamond");
-    dm.style.left=dPos(real.d);
-    dm.title="Study 3 (N = 1,095): d = +"+real.d.toFixed(2);
-    tr.append(dm);
-
-    if(cd!=null){
-      const cl=el("div","d-class");
-      cl.style.left=dPos(cd);
-      cl.title="Live Class: d = "+(cd>=0?"+":"")+cd.toFixed(2);
-      tr.append(cl);
-    }
-    row.append(tr);
-    dBox.append(row);
-  });
-  const dEnds=el("div","d-ends");
-  [[-1.0,"−1.0"],[0,"0 (No effect)"],[0.5,"+0.5"],[1.0,"+1.0"],[1.5,"+1.5"]].forEach(([val,txt])=>{
-    const sp=el("span",null,txt);
-    sp.style.left=dPos(val);
-    dEnds.append(sp);
-  });
-  dBox.append(dEnds);
-  body.append(dBox);
-
   if(!by.A.length&&!by.B.length){
     body.append(el("p","mute","Waiting for student submissions to plot individual class tracks below…"));
     return;
   }
 
-  /* 3. Individual Student Distribution Tracks */
+  /* 2. Individual Student Distribution Tracks */
   rows.forEach(([k,lab,isConf])=>{
     const real=REAL_STUDY3.effects[k];
     const mh=el("div","meas-head");
@@ -725,7 +664,7 @@ function renderResults(){
     else e.append(el("span",null,"−6"),el("span",null,"0"),el("span",null,"+6"));
     body.append(e);
   });
-  body.append(el("p","mute","Statistical power note: Roozenbeek et al. (2022) tested N = 1,095 (~550 per group) in Study 3 to detect these effects reliably; small classroom samples will naturally show wider variance around the gold benchmarks."));
+  body.append(el("p","mute","Statistical power note: Roozenbeek et al. (2022) tested N = 1,095 (~550 per group) in Study 3 to detect these effects reliably; small classroom samples will naturally show wider variance around the benchmarks."));
 }
 init();
 })();
