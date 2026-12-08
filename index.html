@@ -585,6 +585,14 @@ async function resetAll(){
   viewKey="";
 }
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function cohenD(va,vb){
+  if(va.length<2||vb.length<2)return null;
+  const ma=mean(va),mb=mean(vb);
+  const ssq=(arr,m)=>arr.reduce((acc,v)=>acc+(v-m)*(v-m),0);
+  const pv=(ssq(va,ma)+ssq(vb,mb))/(va.length+vb.length-2);
+  if(pv<=0)return null;
+  return(ma-mb)/Math.sqrt(pv);
+}
 function disc(a){
   const rt=list(a.ratings).map(r=>r);
   const M=rt.filter(r=>r.type==="M"),N=rt.filter(r=>r.type==="N");
@@ -620,11 +628,11 @@ function renderResults(){
   /* 1. Comparison Table (Live Class vs. Real Study 3) */
   const tb=el("table");
   const hr=el("tr");
-  ["Measure","Group A","Group B","Diff (A − B)","Study 3 d (N = 1,095)"].forEach(t=>hr.append(el("th",null,t)));
+  ["Measure","Group A","Group B","Diff (A − B)","Class d","Study 3 d (N = 1,095)"].forEach(t=>hr.append(el("th",null,t)));
   tb.append(hr);
   rows.forEach(([k,lab])=>{
     const va=by.A.map(d=>d[k]).filter(v=>v!=null),vb=by.B.map(d=>d[k]).filter(v=>v!=null);
-    const ma=mean(va),mb=mean(vb);
+    const ma=mean(va),mb=mean(vb),cd=cohenD(va,vb);
     const real=REAL_STUDY3.effects[k];
     const r=el("tr");
     const bc=el("td","bench-cell","+"+real.d.toFixed(2)+" (p "+real.p+")");
@@ -633,6 +641,7 @@ function renderResults(){
       el("td",null,ma==null?"–":ma.toFixed(2)),
       el("td",null,mb==null?"–":mb.toFixed(2)),
       el("td",null,ma==null||mb==null?"–":(ma-mb>=0?"+":"")+(ma-mb).toFixed(2)),
+      el("td",null,cd==null?"–":(cd>=0?"+":"")+cd.toFixed(2)),
       bc
     );
     tb.append(r);
